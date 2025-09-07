@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Task Manager</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #ebad03;
+      display: flex;
+      min-height: 100vh;
+      color: #000;
+    }
+    .sidebar {
+      width: 220px;
+      background: #fff;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 0 20px 20px 0;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+    }
+    .logo { font-size: 20px; font-weight: bold; margin-bottom: 30px; }
+    .menu { flex: 1; }
+    .menu a {
+      display: block;
+      padding: 10px 12px;
+      border-radius: 10px;
+      color: #333;
+      text-decoration: none;
+      font-weight: bold;
+      margin-bottom: 6px;
+      transition: background 0.3s;
+    }
+    .menu a:hover, .menu a.active { background: #ffd43b; color: #000; }
+    .main { flex: 1; padding: 30px; }
+    h1 { font-size: 26px; margin-bottom: 20px; font-weight: bold; }
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      margin-bottom: 25px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #ffffff;
+      border: none;
+      padding: 12px 15px;
+      border-radius: 16px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .controls input[type="text"], .controls input[type="datetime-local"], select {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    #addBtn {
+      background: #ffd43b;
+      color: #000;
+      font-weight: bold;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 18px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    }
+    #addBtn:hover { background: #f0c000; }
+    #clearBtn {
+      background: #ff6b6b;
+      color: #fff;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    }
+    #clearBtn:hover { background: #e63946; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      justify-content: center;
+    }
+    .col {
+      width: 100%;
+      max-width: 320px;
+      min-height: 300px;
+      max-height: 420px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+    .col h2 {
+      font-size: 16px;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      color: #333;
+    }
+    .task-list { flex: 1; overflow-y: auto; padding-right: 6px; }
+    .task-list::-webkit-scrollbar { width: 6px; }
+    .task-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 4px; }
+    .task {
+      border-radius: 12px;
+      padding: 12px;
+      margin: 8px 0;
+      font-size: 14px;
+      cursor: grab;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .task:hover { transform: scale(1.03); box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+    .low { background: #d4edda; color: #155724; }
+    .med { background: #fff3cd; color: #856404; }
+    .high { background: #f8d7da; color: #721c24; }
+    .title { font-size: 14px; font-weight: bold; }
+    .badge {
+      font-size: 11px;
+      border: 1px solid rgba(0,0,0,0.15);
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.85);
+      color: #000;
+    }
+    .date-label {
+      font-size: 12px;
+      color: #333;
+      font-weight: normal;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">Task Manager</div>
+    <div class="menu">
+      <a href="#" class="active" data-page="tasks">My tasks</a>
+    </div>
+  </div>
+  <div class="main">
+    <div id="tasks" class="page">
+      <h1>Tasks</h1>
+      <div class="card">
+        <div class="controls">
+          <input id="txtTask" type="text" placeholder="New task..." required>
+          <input id="dateTask" type="datetime-local">
+          <select id="prio">
+            <option value="low">Low</option>
+            <option value="med">Medium</option>
+            <option value="high">High</option>
+          </select>
+          <button id="addBtn">+ Add Task</button>
+        </div>
+        <div class="controls">
+          <input id="searchBox" type="text" placeholder="Search tasks...">
+          <button id="clearBtn">Clear</button>
+        </div>
+        <div class="board">
+          <div class="col">
+            <h2>To Do <span id="cTodo">0</span></h2>
+            <div id="todo" class="task-list"></div>
+          </div>
+          <div class="col">
+            <h2>In Progress <span id="cProg">0</span></h2>
+            <div id="prog" class="task-list"></div>
+          </div>
+          <div class="col">
+            <h2>Done <span id="cDone">0</span></h2>
+            <div id="done" class="task-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const txtTask = document.getElementById("txtTask");
+    const dateTask = document.getElementById("dateTask");
+    const prio = document.getElementById("prio");
+    const addBtn = document.getElementById("addBtn");
+    const searchBox = document.getElementById("searchBox");
+    const clearBtn = document.getElementById("clearBtn");
+    const todo = document.getElementById("todo");
+    const prog = document.getElementById("prog");
+    const done = document.getElementById("done");
+    const cTodo = document.getElementById("cTodo");
+    const cProg = document.getElementById("cProg");
+    const cDone = document.getElementById("cDone");
+    let dragItem = null;
+
+    function formatDateTime(val) {
+      if (!val) return null;
+      let d = new Date(val);
+      return d.toLocaleString();
+    }
+
+    function makeTask(t, p, d) {
+      let box = document.createElement("div");
+      box.className = "task " + p;
+      box.draggable = true;
+      let title = document.createElement("div");
+      title.className = "title";
+      title.textContent = t;
+      let badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = p === "low" ? "Low" : p === "med" ? "Medium" : "High";
+      let lbl = document.createElement("div");
+      lbl.className = "date-label";
+      lbl.textContent = d ? "Due: " + formatDateTime(d) : "No date set";
+      box.appendChild(title);
+      box.appendChild(badge);
+      box.appendChild(lbl);
+      box.addEventListener("dragstart", () => {
+        dragItem = box;
+        setTimeout(() => box.classList.add("hidden"), 0);
+      });
+      box.addEventListener("dragend", () => {
+        box.classList.remove("hidden");
+        dragItem = null;
+        updateCounts();
+      });
+      return box;
+    }
+
+    function dropArea(col) {
+      col.addEventListener("dragover", e => e.preventDefault());
+      col.addEventListener("drop", () => {
+        if (dragItem) {
+          col.appendChild(dragItem);
+          updateCounts();
+        }
+      });
+    }
+    dropArea(todo);
+    dropArea(prog);
+    dropArea(done);
+
+    function updateCounts() {
+      cTodo.textContent = todo.querySelectorAll(".task").length;
+      cProg.textContent = prog.querySelectorAll(".task").length;
+      cDone.textContent = done.querySelectorAll(".task").length;
+    }
+
+    function filterTasks() {
+      let q = searchBox.value.toLowerCase();
+      document.querySelectorAll(".task").forEach(t => {
+        t.classList.toggle("hidden", !t.textContent.toLowerCase().includes(q));
+      });
+    }
+
+    addBtn.addEventListener("click", () => {
+      let t = txtTask.value.trim();
+      let d = dateTask.value;
+      if (!t) return;
+      let p = prio.value;
+      let newTask = makeTask(t, p, d);
+      todo.appendChild(newTask);
+      txtTask.value = "";
+      dateTask.value = "";
+      updateCounts();
+      filterTasks();
+    });
+
+    searchBox.addEventListener("input", filterTasks);
+    clearBtn.addEventListener("click", () => {
+      searchBox.value = "";
+      filterTasks();
+    });
+
+    updateCounts();
+  </script>
+</body>
+</html>

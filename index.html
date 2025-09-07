@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Profile Card Generator</title>
+<style>
+  :root{
+    --accent:#3b82f6;
+    --bg:#d8e5f1;
+    --text:#0f172a;
+    --muted:#475569;
+    --border:#cbd5e1;
+  }
+  *{box-sizing:border-box;font-family:Segoe UI,Roboto,Inter,Arial,sans-serif}
+  body{margin:0;background:var(--bg);
+    color:var(--text)
+  }
+  .wrap{
+    max-width:1100px;margin:40px auto;padding:0 20px;
+  }
+  h1{
+    font-size:32px;margin:0 0 24px;text-align:center
+  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;
+    gap:32px;align-items:start
+  }
+  .panel{background:white;border:1px solid var(--border);
+    border-radius:14px;padding:22px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.06)
+  }
+  .panel h2{
+    font-size:20px;margin:0 0 16px
+  }
+  label{
+    display:block;
+    font-size:14px;
+    color:var(--muted);
+    margin-top:12px;
+    margin-bottom:4px
+  }
+  input[type="text"], textarea, input[type="color"]{
+    width:100%;padding:10px 12px;border:1px solid var(--border);
+    border-radius:8px;background:#fff;color:var(--text);outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input[type="text"]:focus, textarea:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 2px var(--accent + "22");
+  }
+  textarea{min-height:80px;resize:vertical}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    border:1px solid var(--border);background:#fff;border-radius:999px;
+    padding:9px 16px;margin-top:14px;cursor:pointer;user-select:none;
+    font-size:14px;font-weight:500;transition:all .2s;
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:white}
+  .btn.primary:hover{background:#2563eb}
+  .btn.like:hover{background:#f1f5f9}
+  .btn:active{transform:translateY(1px)}
+  .side{padding:6px}
+  .hint{font-size:14px;color:var(--muted);margin-top:14px}
+  .preview small{display:block;color:var(--muted)}
+  
+ 
+  .card{
+    background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.08);
+    transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .card:hover{
+    transform:scale(1.04);
+    box-shadow:0 8px 24px rgba(0,0,0,0.12);
+    border-color:var(--accent);
+  }
+  .card .name{font-weight:700;font-size:20px;margin:0 0 6px;color:var(--text)}
+  .card .job{color:var(--muted);margin:0 0 8px}
+  .card .bio{margin:8px 0 14px;line-height:1.4}
+  .likes{font-size:14px;color:var(--muted);margin-top:10px}
+  .row{display:flex;gap:18px;align-items:center;margin-top:6px}
+
+  
+  .btn.like.active {
+    background:#dbeafe;      
+    color:#2563eb;           
+    border-color:#2563eb;
+  }
+  .btn.like.active #heart {
+    color:#2563eb;
+  }
+
+  @media(max-width:850px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Profile Card Generator</h1>
+    <div class="grid">
+      
+      <div class="panel">
+        <h2>Enter Your Information</h2>
+
+        <label for="name">Name</label>
+        <input id="name" type="text" placeholder="e.g., Christian Cabrera"/>
+
+        <label for="job">Job Title</label>
+        <input id="job" type="text" placeholder="e.g., Instructor I"/>
+
+        <label for="bio">Bio</label>
+        <textarea id="bio" placeholder="Write something about you..."></textarea>
+
+        <label for="color">Favorite Color</label>
+        <div class="row">
+          <input id="color" type="color" value="#3b82f6" style="max-width:120px"/>
+          <button id="generateBtn" class="btn primary">Generate Profile Card</button>
+        </div>
+
+        <div class="hint">Real-Time Preview</div>
+        <div id="rtPreview" class="preview side">
+          <div><strong>Name:</strong> <span id="rtName">—</span></div>
+          <div><strong>Job:</strong> <span id="rtJob">—</span></div>
+        </div>
+      </div>
+
+     
+      <div class="side">
+        <h2>Your Profile Card</h2>
+        <div id="card" class="card">
+          <div id="cardName" class="name">Your Name</div>
+          <div id="cardJob" class="job">Your Job Title</div>
+          <div id="cardBio" class="bio">Your short bio appears here.</div>
+          <button id="likeBtn" class="btn like">
+            <span id="heart" aria-hidden="true">👍</span> <span id="likeText">Like</span>
+          </button>
+          <div class="likes"><span id="likeCount">0</span> likes</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  
+  const nameInput = document.getElementById('name');
+  const jobInput  = document.getElementById('job');
+  const bioInput  = document.getElementById('bio');
+  const colorInput= document.getElementById('color');
+
+  const rtName = document.getElementById('rtName');
+  const rtJob  = document.getElementById('rtJob');
+
+  const card       = document.getElementById('card');
+  const cardName   = document.getElementById('cardName');
+  const cardJob    = document.getElementById('cardJob');
+  const cardBio    = document.getElementById('cardBio');
+
+  const generateBtn= document.getElementById('generateBtn');
+  const likeBtn    = document.getElementById('likeBtn');
+  const likeText   = document.getElementById('likeText');
+  const likeCountEl= document.getElementById('likeCount');
+
+ 
+  function updatePreview(){
+    rtName.textContent = nameInput.value.trim() || '—';
+    rtJob.textContent  = jobInput.value.trim()  || '—';
+  }
+  nameInput.oninput = updatePreview;
+  jobInput.oninput = updatePreview;
+  updatePreview();
+
+ 
+  generateBtn.onclick = function(){
+    const name = nameInput.value.trim() || 'Your Name';
+    const job  = jobInput.value.trim()  || 'Your Job Title';
+    const bio  = bioInput.value.trim()  || 'Your short bio appears here.';
+    const color= colorInput.value;
+
+    cardName.textContent = name;
+    cardJob.textContent  = job;
+    cardBio.textContent  = bio;
+
+    cardName.style.color = color;
+    card.style.borderColor = color;
+  };
+
+  
+  let liked = false;
+  let likeCount = 0;
+  likeBtn.onclick = function(){
+    liked = !liked;
+    likeBtn.classList.toggle("active", liked); 
+    likeText.textContent = liked ? 'Liked' : 'Like';
+    likeCount = Math.max(0, likeCount + (liked ? 1 : -1));
+    likeCountEl.textContent = likeCount;
+  };
+</script>
+</body>
+</html>
